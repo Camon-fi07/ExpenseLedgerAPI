@@ -9,6 +9,9 @@ spring:
     problemdetails:
       enabled: true
 
+springdoc:
+  paths-to-match: /api/v1/**
+
 logging:
   level:
     org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: INFO

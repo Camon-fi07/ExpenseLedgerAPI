@@ -1,9 +1,15 @@
 package dev.expenseledger.expense;
 
+import static dev.expenseledger.web.OpenApiConfiguration.BEARER_AUTH;
+
 import java.net.URI;
 import java.security.Principal;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -22,8 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping(ExpenseController.PATH)
-
-
+@Tag(name = "Expenses")
+@SecurityRequirement(name = BEARER_AUTH)
 class ExpenseController {
     static final String PATH = "/api/v1/expenses";
 
@@ -34,15 +40,15 @@ class ExpenseController {
     }
 
     @PostMapping
-
-
+    @Operation(summary = "Create an expense")
+    @ApiResponse(responseCode = "201", description = "Expense created", useReturnTypeSchema = true)
     ResponseEntity<Expense> create(Principal principal, @Valid @RequestBody ExpenseRequest request) {
         Expense created = expenses.create(owner(principal), request.details());
         return ResponseEntity.created(URI.create(PATH + "/" + created.id())).body(created);
     }
 
     @GetMapping
-
+    @Operation(summary = "List your expenses")
     ExpenseService.ExpensePage list(Principal principal,
                                     @RequestParam(defaultValue = "0") @Min(0) int page,
                                     @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
@@ -50,20 +56,20 @@ class ExpenseController {
     }
 
     @GetMapping("/{id}")
-
+    @Operation(summary = "Get an expense by ID")
     Expense get(Principal principal, @PathVariable UUID id) {
         return expenses.get(owner(principal), id);
     }
 
     @PutMapping("/{id}")
-
+    @Operation(summary = "Replace an expense")
     Expense replace(Principal principal, @PathVariable UUID id, @Valid @RequestBody ExpenseRequest request) {
         return expenses.replace(owner(principal), id, request.details());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-
+    @Operation(summary = "Delete an expense")
     void delete(Principal principal, @PathVariable UUID id) {
         expenses.delete(owner(principal), id);
     }

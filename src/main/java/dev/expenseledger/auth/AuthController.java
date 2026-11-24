@@ -1,5 +1,10 @@
 package dev.expenseledger.auth;
 
+import static dev.expenseledger.web.OpenApiConfiguration.BEARER_AUTH;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -14,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-
+@Tag(name = "Authentication")
 class AuthController {
     private final AuthService auth;
 
@@ -24,21 +29,21 @@ class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-
+    @Operation(summary = "Create an account")
     AuthService.RegisteredAccount register(@Valid @RequestBody RegistrationRequest request) {
         return auth.register(request.email(), request.password());
     }
 
     @PostMapping("/login")
-
+    @Operation(summary = "Sign in and receive a bearer token")
     AuthService.Session login(@Valid @RequestBody LoginRequest request) {
         return auth.login(request.email(), request.password());
     }
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-
-
+    @Operation(summary = "Revoke the current session")
+    @SecurityRequirement(name = BEARER_AUTH)
     void logout(BearerTokenAuthentication authentication) {
         auth.logout(authentication.getToken().getTokenValue());
     }

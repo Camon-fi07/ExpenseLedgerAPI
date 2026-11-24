@@ -22,7 +22,7 @@ With the same environment variables, you can also build and run the executable J
 java -jar target/expense-ledger-0.1.0.jar
 ```
 
-Flyway applies database migrations on startup. Use `mvnw.cmd` in Windows Command Prompt.
+Flyway applies database migrations on startup. Open [Swagger UI](http://localhost:8080/swagger-ui.html) once the API starts. Use `mvnw.cmd` in Windows Command Prompt.
 
 ### With Docker
 
@@ -39,6 +39,8 @@ The API listens on `http://localhost:8080`. Flyway applies the database migratio
 ## API
 
 Send JSON for registration, login, and expense writes. Protected routes require `Authorization: Bearer <accessToken>`.
+
+Open [Swagger UI](http://localhost:8080/swagger-ui.html) to browse and try the endpoints. Register and sign in under **Authentication**, copy the returned `accessToken`, then paste it into **Authorize** without the `Bearer` prefix. The OpenAPI description is available as [JSON](http://localhost:8080/v3/api-docs) and [YAML](http://localhost:8080/v3/api-docs.yaml).
 
 | Method | Route | Success | Behavior |
 | --- | --- | --- | --- |

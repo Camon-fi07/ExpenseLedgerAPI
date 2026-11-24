@@ -67,6 +67,35 @@ class ExpenseLedgerApiTest {
     }
 
     @Test
+    void servesSwaggerAndDocumentsWhichEndpointsRequireBearerAuth() throws Exception {
+        var entry = request("GET", "/swagger-ui.html", null, null);
+        assertThat(entry.statusCode()).isEqualTo(302);
+        String uiPath = entry.headers().firstValue("Location").orElseThrow();
+        var ui = request("GET", uiPath, null, null);
+        assertThat(ui.statusCode()).isEqualTo(200);
+        assertThat(ui.body()).contains("swagger-ui-bundle.js");
+        assertThat(request("GET", "/swagger-ui/swagger-ui-bundle.js", null, null).statusCode())
+                .isEqualTo(200);
+
+        var config = request("GET", "/v3/api-docs/swagger-config", null, null);
+        assertThat(config.statusCode()).isEqualTo(200);
+        assertThat(read(config).path("url").asString()).isEqualTo("/v3/api-docs");
+        assertThat(request("GET", "/v3/api-docs.yaml", null, null).statusCode()).isEqualTo(200);
+
+        var response = request("GET", "/v3/api-docs", null, null);
+        assertThat(response.statusCode()).isEqualTo(200);
+        var spec = read(response);
+        assertThat(spec.at("/components/securitySchemes/bearerAuth/scheme").asString()).isEqualTo("bearer");
+        var paths = spec.path("paths");
+        assertThat(paths.path(AUTH + "/register").path("post").path("security").size()).isZero();
+        assertThat(paths.path(AUTH + "/login").path("post").path("security").size()).isZero();
+        assertThat(paths.path(AUTH + "/logout").path("post").at("/security/0").has("bearerAuth")).isTrue();
+        assertThat(paths.path(EXPENSES).path("get").at("/security/0").has("bearerAuth")).isTrue();
+        assertThat(paths.path(EXPENSES).path("post").at("/responses/201/content").isObject()).isTrue();
+        assertThat(request("GET", EXPENSES, null, null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
     void registersAccountAndRevokesOnlyTheCurrentSession() throws Exception {
         String email = newEmail();
         String uppercaseEmail = email.toUpperCase(Locale.ROOT);
