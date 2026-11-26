@@ -45,7 +45,7 @@ Open [Swagger UI](http://localhost:8080/swagger-ui.html) to browse and try the e
 | Method | Route | Success | Behavior |
 | --- | --- | --- | --- |
 | POST | `/api/v1/auth/register` | 201 | Creates an account with an email and password |
-| POST | `/api/v1/auth/login` | 200 | Returns `accessToken`, `tokenType`, and `expiresAt` |
+| POST | `/api/v1/auth/login` | 200 | Returns `accessToken` and `expiresAt` |
 | POST | `/api/v1/auth/logout` | 204 | Revokes the token used for this request |
 | POST | `/api/v1/expenses` | 201 | Creates an expense and returns its URL in `Location` |
 | GET | `/api/v1/expenses?page=0&size=20` | 200 | Lists the caller's expenses in date order, newest first |

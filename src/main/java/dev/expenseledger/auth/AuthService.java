@@ -58,7 +58,7 @@ class AuthService {
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         OffsetDateTime expiresAt = OffsetDateTime.now(clock).plus(SESSION_TTL);
         repository.insertSession(hash(token), account.id(), expiresAt);
-        return new Session(token, "Bearer", expiresAt.toInstant());
+        return new Session(token, expiresAt.toInstant());
     }
 
     Optional<UUID> findActiveAccount(String token) {
@@ -84,7 +84,7 @@ class AuthService {
 
     record RegisteredAccount(UUID id, String email) {}
 
-    record Session(String accessToken, String tokenType, Instant expiresAt) {
+    record Session(String accessToken, Instant expiresAt) {
         @Override
         public String toString() {
             return "Session[expiresAt=" + expiresAt + "]";

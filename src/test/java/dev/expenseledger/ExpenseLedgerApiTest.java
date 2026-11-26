@@ -235,8 +235,12 @@ class ExpenseLedgerApiTest {
     private String login(String email) throws Exception {
         var response = request("POST", AUTH + "/login", null, credentials(email, PASSWORD));
         assertThat(response.statusCode()).withFailMessage(response.body()).isEqualTo(200);
-        assertThat(read(response).path("tokenType").asString()).isEqualTo("Bearer");
-        return read(response).path("accessToken").asString();
+        var session = read(response);
+        assertThat(session.size()).isEqualTo(2);
+        assertThat(session.path("expiresAt").asString()).isNotBlank();
+        String token = session.path("accessToken").asString();
+        assertThat(token).isNotBlank();
+        return token;
     }
 
     private HttpResponse<String> request(String method, String path, String token, String body) throws Exception {
