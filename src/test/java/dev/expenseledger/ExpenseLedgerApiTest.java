@@ -91,7 +91,29 @@ class ExpenseLedgerApiTest {
         assertThat(paths.path(AUTH + "/login").path("post").path("security").size()).isZero();
         assertThat(paths.path(AUTH + "/logout").path("post").at("/security/0").has("bearerAuth")).isTrue();
         assertThat(paths.path(EXPENSES).path("get").at("/security/0").has("bearerAuth")).isTrue();
-        assertThat(paths.path(EXPENSES).path("post").at("/responses/201/content").isObject()).isTrue();
+        var register = paths.path(AUTH + "/register").path("post").path("responses");
+        var login = paths.path(AUTH + "/login").path("post").path("responses");
+        var logout = paths.path(AUTH + "/logout").path("post").path("responses");
+        var expenseCollection = paths.path(EXPENSES);
+        var expenseItem = paths.path(EXPENSES + "/{id}");
+        assertThat(register.propertyNames()).containsExactlyInAnyOrder("201", "400", "409");
+        assertThat(login.propertyNames()).containsExactlyInAnyOrder("200", "400", "401");
+        assertThat(logout.propertyNames()).containsExactlyInAnyOrder("204", "401");
+        assertThat(expenseCollection.at("/post/responses").propertyNames())
+                .containsExactlyInAnyOrder("201", "400", "401");
+        assertThat(expenseCollection.at("/get/responses").propertyNames())
+                .containsExactlyInAnyOrder("200", "400", "401");
+        assertThat(expenseItem.at("/get/responses").propertyNames())
+                .containsExactlyInAnyOrder("200", "400", "401", "404");
+        assertThat(expenseItem.at("/put/responses").propertyNames())
+                .containsExactlyInAnyOrder("200", "400", "401", "404");
+        assertThat(expenseItem.at("/delete/responses").propertyNames())
+                .containsExactlyInAnyOrder("204", "400", "401", "404");
+        assertThat(register.at("/409/content").has("application/problem+json")).isTrue();
+        assertThat(login.at("/401/content").has("application/problem+json")).isTrue();
+        assertThat(logout.path("401").has("content")).isFalse();
+        assertThat(expenseCollection.at("/post/responses/201/content").isObject()).isTrue();
+        assertThat(expenseItem.at("/get/responses/404/content").has("application/problem+json")).isTrue();
         assertThat(request("GET", EXPENSES, null, null).statusCode()).isEqualTo(401);
     }
 

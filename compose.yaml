@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ledger
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "ledger", "-d", "expense_ledger"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ledger", "-d", "expense_ledger"]
       interval: 3s
       timeout: 3s
       retries: 15
